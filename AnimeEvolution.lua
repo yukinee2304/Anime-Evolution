@@ -269,6 +269,47 @@ local AurasToggle = AutoFarmTab:AddToggle({
     end    
 })
 
+-- Achievements Section
+AutoFarmTab:AddSection({
+    Name = "Achievements"
+})
+
+local AchievementsToggle = AutoFarmTab:AddToggle({
+    Name = "Auto Claim Achievements",
+    Default = false,
+    Callback = function(Value)
+        _G.AutoAchievements = Value
+        if Value then
+            coroutine.wrap(function()
+                -- List of all achievement categories
+                local categories = {"Shadow", "Evolve", "Time", "Kill", "Slayer", "Raid"}
+                
+                while _G.AutoAchievements do
+                    for _, category in pairs(categories) do
+                        -- Claim achievements I through VIII for each category
+                        for i = 1, 8 do
+                            local romanNumeral = ({
+                                [1] = "I",
+                                [2] = "II",
+                                [3] = "III",
+                                [4] = "IV",
+                                [5] = "V",
+                                [6] = "VI",
+                                [7] = "VII",
+                                [8] = "VIII"
+                            })[i]
+                            
+                            game:GetService("ReplicatedStorage").Bridge:FireServer("Achievements", "Claim", category .. " " .. romanNumeral)
+                            task.wait(0.1) -- Small delay to prevent potential rate limiting
+                        end
+                    end
+                    task.wait(60) -- Wait a minute before trying again
+                end
+            end)()
+        end
+    end    
+})
+
 -- Info Section
 AutoFarmTab:AddSection({
     Name = "Information"
